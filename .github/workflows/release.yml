@@ -1,0 +1,24 @@
+name: Publish release
+# A pushed version tag carries one encrypted app file and its notes.
+on:
+  push:
+    tags: ["v*.*.*"]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          file="PrelimISEC-${TAG#v}.isec"
+          test -f "$file" && test -s notes.md
+          # Refuse anything that is not an encrypted PrelimISEC file.
+          test "$(head -c 5 "$file")" = "PISC1"
+          test -z "$(find . -path ./.git -prune -o -iname '*.apk' -print)"
+          gh release create "$TAG" "$file" --title "Prelim ISEC ${TAG#v}" --notes-file notes.md --latest --verify-tag
