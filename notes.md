@@ -1,0 +1,4 @@
+- Added Phoenix Contact barriers and isolators, and multi-conductor cables, to the library.
+- Device, barrier and cable lists are limited to what suits the loop's signal type (AI, AO, DI, DO, RTD/TC, Fieldbus).
+- Corrected the descriptions of Pepperl+Fuchs HiC2871A and HiC2883: both are solenoid drivers. Their values are unchanged.
+- Added in-app updates.
