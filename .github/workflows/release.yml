@@ -1,8 +1,9 @@
+# The workflow of PrelimISEC-releases, .github/workflows/release.yml there. Kept here so that it is reviewed with the code.
 name: Publish release
 # A pushed version tag carries one encrypted app file and its notes.
 on:
   push:
-    tags: ["v*.*.*"]
+    tags: ["v*.*.*", "windows-v*.*.*"]
 permissions:
   contents: write
 jobs:
@@ -16,9 +17,13 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           set -euo pipefail
-          file="PrelimISEC-${TAG#v}.isec"
+          # Android phones read "latest", so a Windows release must never become it.
+          case "$TAG" in
+            windows-v*) version=${TAG#windows-v} file="PrelimISEC-windows-$version.isec" title="Prelim ISEC for Windows $version" latest=false ;;
+            *) version=${TAG#v} file="PrelimISEC-$version.isec" title="Prelim ISEC $version" latest=true ;;
+          esac
           test -f "$file" && test -s notes.md
           # Refuse anything that is not an encrypted PrelimISEC file.
           test "$(head -c 5 "$file")" = "PISC1"
-          test -z "$(find . -path ./.git -prune -o -iname '*.apk' -print)"
-          gh release create "$TAG" "$file" --title "Prelim ISEC ${TAG#v}" --notes-file notes.md --latest --verify-tag
+          test -z "$(find . -path ./.git -prune -o \( -iname '*.apk' -o -iname '*.msi' -o -iname '*.exe' \) -print)"
+          gh release create "$TAG" "$file" --title "$title" --notes-file notes.md --latest=$latest --verify-tag
