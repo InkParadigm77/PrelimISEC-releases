@@ -1,0 +1,4 @@
+- If restoring a backup fails partway, the data already on the phone is put back.
+- Backups and exported projects move between Android and the new Windows app.
+- Headings are readable in dark mode.
+- Buttons for a new project, device tag and document have names for screen readers.
